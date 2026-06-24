@@ -1,0 +1,18 @@
+{
+  "name": "wirebus-showcase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A complete, runnable Wirebus showcase: a live on-chain chessboard where every move is a signed command. Mainnet, no wallet connect. Uses the real wirebus + @wirebus/server packages.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.95.4",
+    "@wirebus/server": "^0.1.0",
+    "bs58": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.1",
+    "wirebus": "^0.1.1"
+  }
+}

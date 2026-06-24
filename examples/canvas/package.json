@@ -1,0 +1,16 @@
+{
+  "name": "wirebus-canvas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Wirebus demo: a shared pixel canvas (r/place style) on Solana mainnet. Every pixel is a signed command, no wallet connect. Uses wirebus + @wirebus/server.",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": {
+    "@solana/web3.js": "^1.95.4",
+    "@wirebus/server": "^0.1.0",
+    "bs58": "^6.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "wirebus": "^0.1.1"
+  }
+}

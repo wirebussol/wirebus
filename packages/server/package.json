@@ -1,0 +1,64 @@
+{
+  "name": "@wirebus/server",
+  "version": "0.1.0",
+  "description": "Wirebus server SDK: listen for signed command transactions over a websocket and run your own backend. onLogs + backfill + interpreter.",
+  "license": "MIT",
+  "homepage": "https://wirebus.io",
+  "keywords": [
+    "wirebus",
+    "solana",
+    "websocket",
+    "onLogs",
+    "command bus",
+    "backend",
+    "interpreter",
+    "web3"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --treeshake",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "wirebus": "^0.1.1"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.90.0"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "^1.95.4",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wirebussol/wirebus.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/wirebussol/wirebus/issues"
+  }
+}

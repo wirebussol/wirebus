@@ -1,0 +1,60 @@
+{
+  "name": "wirebus",
+  "version": "0.1.1",
+  "description": "Wirebus SDK: drive any backend on Solana with signed JSON commands. Build, sign and send commands as transactions, no wallet connection.",
+  "license": "MIT",
+  "homepage": "https://wirebus.io",
+  "keywords": [
+    "wirebus",
+    "solana",
+    "memo",
+    "command bus",
+    "signed commands",
+    "web3",
+    "no wallet connect"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --treeshake",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.90.0"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "^1.95.4",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wirebussol/wirebus.git",
+    "directory": "packages/wirebus"
+  },
+  "bugs": {
+    "url": "https://github.com/wirebussol/wirebus/issues"
+  }
+}

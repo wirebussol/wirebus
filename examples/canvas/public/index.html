@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <title>Wirebus Canvas — every pixel on-chain, no wallet connect</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/"><img src="logo.png" alt="Wirebus" width="28" height="28" /><span>Wirebus <span class="muted">Canvas</span></span></a>
+        <div class="nav-links">
+          <a href="/chess/">Chess</a>
+          <a href="#docs">Docs</a>
+          <a href="https://www.npmjs.com/package/wirebus" target="_blank" rel="noreferrer">npm</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="chip"><span class="dot"></span> Live on Solana mainnet</div>
+        <h1>A shared canvas where every pixel is a <span class="accent">signed transaction</span>.</h1>
+        <p class="lead">
+          Pick a color, click a pixel. It is placed by a real on-chain command, interpreted by a backend built with
+          <code>@wirebus/server</code>, and shown to everyone live. No wallet connection. Every pixel signed, ordered
+          and permanent.
+        </p>
+        <p class="lead free">
+          <b>Free to paint on real mainnet.</b> Our Wirebus wallet pays every on-chain fee in the background, so you can
+          test it without any SOL, without a wallet, without connecting anything.
+        </p>
+      </section>
+
+      <div id="banner" class="banner" hidden></div>
+
+      <section class="grid2">
+        <div class="boardwrap">
+          <canvas id="canvas" width="512" height="512" class="canvas"></canvas>
+          <div id="palette" class="palette"></div>
+          <p id="status" class="status small"></p>
+          <p class="hint small">
+            Every pixel is a real Solana mainnet transaction, with fees sponsored by the Wirebus demo wallet. In a real
+            app, each user signs from their own wallet and pays their own tiny fee.
+          </p>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Recent pixels</span><span id="meta" class="muted small">…</span></div>
+            <ul id="recent" class="board"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pad flow">
+        <div class="eyebrow">How it works</div>
+        <ol class="steps">
+          <li><b>You paint.</b> Pick a color and click a pixel.</li>
+          <li><b>Sign + send.</b> A <code>wirebus</code> call signs a transaction with the paint command. No wallet connect.</li>
+          <li><b>On-chain.</b> The transaction lands on Solana mainnet: signed, ordered, permanent.</li>
+          <li><b>Listen.</b> <code>@wirebus/server</code> streams it and decodes it.</li>
+          <li><b>Apply.</b> The interpreter validates it and runs the <code>paint</code> handler.</li>
+          <li><b>Live.</b> Everyone sees the pixel appear, each with an explorer link.</li>
+        </ol>
+      </section>
+
+      <section id="docs" class="docs">
+        <div class="eyebrow">Documentation</div>
+        <h2>Build this yourself</h2>
+
+        <h3>1. Install</h3>
+        <pre class="code">npm install wirebus @wirebus/server @solana/web3.js</pre>
+
+        <h3>2. The paint command (envelope v1)</h3>
+        <pre class="code">{ "v": 1, "cmd": "paint", "args": { "x": 10, "y": 4, "color": 8 } }</pre>
+
+        <h3>3. Paint from the SDK (client)</h3>
+        <pre class="code">import { sendCommand } from 'wirebus';
+
+await sendCommand(connection, signer, {
+  controlAddress: INBOX,
+  cmd: 'paint',
+  args: { x: 10, y: 4, color: 8 },
+});</pre>
+
+        <h3>4. The canvas backend (server)</h3>
+        <pre class="code">import { serve } from '@wirebus/server';
+
+serve(connection, {
+  openMode: true,
+  apps: [{
+    namespace: 'canvas',
+    controlAddress: INBOX,
+    commands: {
+      paint: {
+        schema: { parse: (a) => { /* validate x,y,color */ return a; } },
+        handler: (ctx) => setPixel(ctx.args.x, ctx.args.y, ctx.args.color),
+      },
+    },
+  }],
+});</pre>
+
+        <h3>This demo</h3>
+        <ul class="bullets">
+          <li>Canvas inbox (control address): <code id="d-inbox">…</code></li>
+          <li>Signer (mainnet): <code id="d-signer">…</code></li>
+          <li>Grid: <code>32 x 32</code>, 16 colors. Cluster: <code>mainnet-beta</code></li>
+        </ul>
+
+        <h3>Notes (honest)</h3>
+        <ul class="bullets">
+          <li>Real mainnet, so each pixel costs a tiny network fee, covered by the demo wallet here.</li>
+          <li>Anyone can paint any pixel. Canvas state is in memory and resets on restart.</li>
+          <li>A bot or agent can paint too: anything that can sign a transaction can call <code>paint</code>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot wrap"><span>Built on Wirebus. The command bus for Solana.</span><span class="muted">wirebus.io</span></footer>
+    <script src="app.js"></script>
+  </body>
+</html>

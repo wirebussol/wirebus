@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <title>Wirebus Chess — every move on-chain, no wallet connect</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/">
+          <img src="logo.png" alt="Wirebus" width="28" height="28" />
+          <span>Wirebus <span class="muted">Chess</span></span>
+        </a>
+        <div class="nav-links">
+          <a href="/canvas/">Canvas</a>
+          <a href="#docs">Docs</a>
+          <a href="https://www.npmjs.com/package/wirebus" target="_blank" rel="noreferrer">npm</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="chip"><span class="dot"></span> Live on Solana mainnet</div>
+        <h1>A chessboard where every move is a <span class="accent">signed transaction</span>.</h1>
+        <p class="lead">
+          Click a piece, click a square. The move is sent as a real on-chain command, interpreted by a backend built
+          with <code>@wirebus/server</code>, and applied for everyone live. No wallet connection. Every move is signed,
+          ordered and permanent.
+        </p>
+        <p class="lead free">
+          <b>Free to play on real mainnet.</b> Our Wirebus wallet runs in the background and pays every on-chain fee for
+          you, so you can test it without any SOL, without a wallet, without connecting anything.
+        </p>
+      </section>
+
+      <div id="banner" class="banner" hidden></div>
+
+      <section class="grid2">
+        <div class="boardwrap">
+          <div id="board" class="board2"></div>
+          <div class="controls">
+            <button id="reset" class="btn ghost">Reset board</button>
+            <span id="status" class="status small"></span>
+          </div>
+          <p class="hint small">
+            Every move is a real Solana mainnet transaction. The fees are sponsored by the Wirebus demo wallet, so
+            playing is free for you. In a real app, each player signs from their own wallet and pays their own tiny fee.
+          </p>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Moves</span><span id="meta" class="muted small">…</span></div>
+            <ul id="history" class="board"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pad flow">
+        <div class="eyebrow">How it works</div>
+        <ol class="steps">
+          <li><b>You move.</b> Pick a piece and a target square.</li>
+          <li><b>Sign + send.</b> A <code>wirebus</code> call builds and signs a transaction with the move command. No wallet connect.</li>
+          <li><b>On-chain.</b> The transaction lands on Solana mainnet: signed, ordered, permanent.</li>
+          <li><b>Listen.</b> <code>@wirebus/server</code> streams it (websocket + backfill) and decodes it.</li>
+          <li><b>Apply.</b> The interpreter validates it and runs the <code>move</code> handler, updating the board.</li>
+          <li><b>Live.</b> Everyone sees the move appear, with an explorer link to the transaction.</li>
+        </ol>
+      </section>
+
+      <section id="docs" class="docs">
+        <div class="eyebrow">Documentation</div>
+        <h2>Build this yourself</h2>
+
+        <h3>1. Install</h3>
+        <pre class="code">npm install wirebus @wirebus/server @solana/web3.js</pre>
+
+        <h3>2. The move command (envelope v1)</h3>
+        <pre class="code">{ "v": 1, "cmd": "move", "args": { "from": "e2", "to": "e4" } }</pre>
+
+        <h3>3. Send a move (client)</h3>
+        <pre class="code">import { sendCommand } from 'wirebus';
+
+await sendCommand(connection, signer, {
+  controlAddress: INBOX,
+  cmd: 'move',
+  args: { from: 'e2', to: 'e4' },
+});</pre>
+
+        <h3>4. The chess backend (server)</h3>
+        <pre class="code">import { serve } from '@wirebus/server';
+
+serve(connection, {
+  openMode: true,
+  apps: [{
+    namespace: 'chess',
+    controlAddress: INBOX,
+    commands: {
+      move: {
+        schema: { parse: (a) => { /* validate squares */ return a; } },
+        handler: (ctx) => applyMove(ctx.args.from, ctx.args.to),
+      },
+      reset: { handler: () => resetBoard() },
+    },
+  }],
+});</pre>
+
+        <h3>This showcase</h3>
+        <ul class="bullets">
+          <li>Chess inbox (control address): <code id="d-inbox">…</code></li>
+          <li>Signer (mainnet): <code id="d-signer">…</code></li>
+          <li>Cluster: <code>mainnet-beta</code></li>
+        </ul>
+
+        <h3>Run it locally</h3>
+        <pre class="code">cd wirebus-showcase
+npm install
+SHOWCASE_SIGNER_SECRET=&lt;funded mainnet key&gt; npm start   # http://localhost:8095</pre>
+
+        <h3>Notes (honest)</h3>
+        <ul class="bullets">
+          <li>Real mainnet, so each move costs a tiny network fee. The signer must hold a little SOL.</li>
+          <li>This is a shared board, anyone can move any piece. Full chess legality lives in the handler, easy to add.</li>
+          <li>Board state is in memory and resets on restart.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <span>Built on Wirebus. The command bus for Solana.</span>
+      <span class="muted">wirebus.io</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
